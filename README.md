@@ -1,5 +1,30 @@
 # Control Simulator (도립 진자 제어기 검증·채점 시뮬레이터) 4.0
 
+학생이 작성한 도립 진자(카트-진자) 제어기 파이썬 파일을 시뮬레이션해 100점 만점으로 자동 채점하고, AI 진단·복사 검사·수업 대시보드까지 만들어 주는 프로그램입니다. 제어공학 수업(근궤적, 보드 선도, 상태공간 제어기 과제)용으로 만들었습니다.
+
+## 빠른 시작 (GitHub에서 받아 바로 실행)
+
+GUI 없이 명령줄만으로 확인할 수 있습니다. Python 3.11 이상이 필요합니다.
+
+```bash
+git clone https://github.com/songklee/ControlSimulator.git
+cd ControlSimulator
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+# 가상 제출물 102개 일괄 채점 + 복사 검사 (4코어 기준 약 10~30초)
+python folder_batch_simulator.py --folder student --roster student_roster.csv --check-copy --workers 4 \
+    --csv result.csv --report result.md
+```
+
+- 기대 결과: 요약 줄에 `전체 102개 | PASS 59 | WARN 15 | FAIL 28`(평균 약 80.6점)이 나오고, 일부러 넣어 둔 복사 2쌍이 `복사 확정`으로 표시됩니다.
+- GUI로 보려면 인자 없이 `python folder_batch_simulator.py` (일괄 채점), `python inverted_pendulum_evaluator_v4.py` (제어기 1개 애니메이션)을 실행합니다. tkinter가 필요합니다.
+- 테스트: `pip install -r requirements-dev.txt` 후 `python -m pytest` (Linux 가상 화면에서 123개 통과, Windows 전용 3개는 건너뜀).
+- AI 진단·대시보드 샘플은 `docs/class_dashboard_sample/`, AI 실험 결과(베이지안 최적화·강화학습 비교)는 `docs/ai_*`, 발표 자료는 `docs/*.pptx`에 있습니다.
+- `student/`의 제출물과 `student_roster.csv`의 학번·성명은 모두 시연용 **가상 데이터**입니다(1.2절).
+
+
 ## 1. 목적과 주요 기능
 
 카트-도립진자 모델에서 학생이 작성한 제어기 파이썬 파일(`.py`)을 시뮬레이션하고 100점 만점으로 채점합니다.
@@ -35,7 +60,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 운영체제 | Windows 10/11 (시험: Windows 11). macOS·Linux는 시험하지 않았습니다. |
+| 운영체제 | Windows 10/11 (시험: Windows 11)이 기준입니다. Linux(Ubuntu, Python 3.12)에서도 명령줄 일괄 채점과 pytest, 가상 화면 GUI 테스트가 통과했습니다. macOS는 시험하지 않았습니다. 작업 프로세스 강제 정리·메모리 상한은 Windows 전용 기능입니다. |
 | Python | 64비트 3.11 이상. 3.11.13과 3.14.6에서 시험했습니다. |
 | 필수 라이브러리 | numpy, matplotlib, scipy, scikit-learn (`requirements.txt`) |
 | 화면 | tkinter (python.org 설치 파일에 기본 포함) |
@@ -233,7 +258,7 @@ class StudentController:
 | `tests/test_ai_and_security.py` | AI 진단·리포트, 정적 보안 검사, 의존성 점검, 생성형 AI 전송 시 동의·가명 처리·키 헤더 |
 | `tests/test_gui.py`, `tests/test_gui_actions.py` | GUI 판정 표시와 버튼 동작 |
 
-프로세스 격리 테스트(`tests/test_isolation.py`)는 Windows에서 만든 기능(작업 객체)을 확인하므로, Linux에서는 일부(자식 프로세스 종료, 취소 등 6건)가 실패합니다. 이 프로그램은 Windows 10/11에서 쓰도록 만들었습니다. 테스트는 파일별로 나눠 실행하는 편이 안정적입니다(`pytest tests/test_batch.py` 등).
+프로세스 격리 테스트(`tests/test_isolation.py`) 중 Windows 작업 객체(Job Object)를 확인하는 3건은 다른 운영체제에서 자동으로 건너뜁니다. Linux(Ubuntu, Python 3.12, 가상 화면)에서 전체 테스트를 실행하면 123개 통과, 3개 건너뜀이었습니다. 이 프로그램은 Windows 10/11에서 쓰도록 만들었습니다.
 
 AI 실험 결과(`docs/`)는 `python tools/run_ai_experiments.py`로 다시 만들 수 있고, AI를 어떻게 활용했는지는 [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md)에 기록합니다.
 
