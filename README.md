@@ -22,6 +22,7 @@ python folder_batch_simulator.py --folder student --roster student_roster.csv --
 - GUI로 보려면 인자 없이 `python folder_batch_simulator.py` (일괄 채점), `python inverted_pendulum_evaluator_v4.py` (제어기 1개 애니메이션)을 실행합니다. tkinter가 필요합니다.
 - 테스트: `pip install -r requirements-dev.txt` 후 `python -m pytest` (Linux 가상 화면에서 123개 통과, Windows 전용 3개는 건너뜀).
 - AI 진단·대시보드 샘플은 `docs/class_dashboard_sample/`, AI 실험 결과(베이지안 최적화·강화학습 비교)는 `docs/ai_*`, 발표 자료는 `docs/*.pptx`에 있습니다.
+- **시연 영상(약 2분 38초, 16 MB)**: [AI경진대회_시연영상_이송근.mp4](./AI%EA%B2%BD%EC%A7%84%EB%8C%80%ED%9A%8C_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81_%EC%9D%B4%EC%86%A1%EA%B7%BC.mp4) — GitHub에서 열면 바로 재생됩니다.
 - `student/`의 제출물과 `student_roster.csv`의 학번·성명은 모두 시연용 **가상 데이터**입니다(1.2절).
 
 
