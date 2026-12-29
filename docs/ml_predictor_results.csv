@@ -1,0 +1,2 @@
+﻿n_total,n_train,n_test,horizon_s,cv_r2_mean,cv_r2_std,cv_mae_mean,test_r2,test_mae,test_rmse,test_acc,test_f1_macro,infer_ms_per_sample,dataset_gen_s
+200,140,60,0.8,0.8764,0.0336,8.94,0.9382,7.279,10.736,0.8833,0.7148,0.1517,10.73

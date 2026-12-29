@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도립 진자 제어기 채점 가이드 - {{SID}} {{SNAME}}</title>
+<style>
+  body { font-family: 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif; max-width: 900px; margin: 24px auto; padding: 0 18px; color: #1e293b; line-height: 1.65; }
+  h1 { font-size: 1.5rem; border-bottom: 3px solid #0d47a1; padding-bottom: 8px; }
+  h2 { font-size: 1.2rem; color: #0d47a1; margin-top: 34px; border-left: 5px solid #0d47a1; padding-left: 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #e3f2fd; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  .box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .warn { background: #ffebee; border-color: #ef9a9a; }
+  .ok { background: #e8f5e9; border-color: #a5d6a7; }
+  .small { font-size: 0.85rem; color: #64748b; }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+<h1>도립 진자 제어기 채점 가이드</h1>
+<p><strong>{{SID}} {{SNAME}}</strong> 학생용 · 제어기 3종(상태변수 · 근궤적 · 주파수 응답)을 어떻게 채점하는지 정리했습니다.<br>
+<span class="small">이 문서는 채점 프로그램(Control Simulator 4.0)의 실제 기준에서 만든 것입니다. 교수자가 기준을 바꾸면 달라질 수 있으니, 공지가 있으면 공지를 따르세요.</span></p>
+
+{{NOTICE}}
+<h2>1. 제출할 것</h2>
+<table>
+<tr><th>파일</th><th>설명</th></tr>
+<tr><td><code>{{FILE_SS}}</code></td><td>상태변수 제어기 (극점 배치)</td></tr>
+<tr><td><code>{{FILE_RL}}</code></td><td>근궤적법 이중 루프 보상기</td></tr>
+<tr><td><code>{{FILE_FREQ}}</code></td><td>주파수 응답법 보드 선도 진상 보상기</td></tr>
+</table>
+<ul>
+<li>파일 이름은 <code>학번_이름_유형.py</code> 형식을 지키세요. 템플릿에 이미 맞게 들어 있으니 바꾸지 마세요.</li>
+<li><code>STUDENT_ID</code>, <code>STUDENT_NAME</code>, <code>PLANT_TOKEN</code>, <code>PLANT_PROFILE</code>과 코어 클래스·함수는 수정하지 마세요. 학생이 작성하는 곳은 <code>TODO</code>로 표시된 입력란뿐입니다.</li>
+<li>빈칸(<code>None</code>, 0 행렬)을 채우지 않은 템플릿은 <strong>ERROR</strong>로 처리됩니다.</li>
+<li>다른 사람의 템플릿(다른 학번의 <code>PLANT_TOKEN</code>)을 쓰면 비고에 "타 학번 파일 복사 의심"이 표시되고, 아래의 본인 물리 파라미터와 달라 점수도 잘 나오지 않습니다. 제출물끼리 유사도 검사도 합니다.</li>
+</ul>
+
+<h2>2. 내 물리 파라미터</h2>
+<p>채점은 학번마다 다른 <strong>본인 파라미터</strong>의 도립 진자로 합니다. 제어기는 이 값을 기준으로 설계해야 합니다.</p>
+<table>
+<tr><th>M (카트 질량)</th><th>m (진자 질량)</th><th>b (카트 마찰)</th><th>l (질량중심 거리)</th><th>I (관성모멘트)</th><th>PLANT_TOKEN</th></tr>
+<tr><td>{{M}} kg</td><td>{{m}} kg</td><td>{{b}} N·s/m</td><td>{{l}} m</td><td>{{I}} kg·m²</td><td><code>{{TOKEN}}</code></td></tr>
+</table>
+
+<h2>3. 시뮬레이션 조건</h2>
+<ul>
+<li>상태 <code>[x, x_dot, theta, theta_dot]</code> = 카트 위치(m, 오른쪽 +), 속도(m/s), 진자 각도(<strong>rad, 수직 위가 0, 시계 방향이 +</strong>), 각속도(rad/s).</li>
+<li>제어기는 0.01초마다 한 번 호출되고, 출력은 카트에 가하는 힘(N)입니다. 힘은 <strong>±20 N에서 잘립니다(포화)</strong>.</li>
+<li>시나리오마다 8초를 시뮬레이션합니다.</li>
+<li>진자가 <strong>65° 넘게 기울거나</strong> 카트가 <strong>±1.2 m 트랙을 벗어나면</strong> 그 시나리오는 즉시 중단되고 <strong>0점</strong>입니다.</li>
+<li>제어기가 NaN/Inf를 출력하거나 예외가 나면 그 시나리오는 0점입니다.</li>
+</ul>
+
+<h2>4. 3개 시나리오와 배점 (총 100점)</h2>
+<table>
+<tr><th>시나리오</th><th>상황</th><th>배점</th></tr>
+<tr><td>S1 초기 각도 복원</td><td>진자가 +15° 기울어진 채 시작, 목표 위치 0 m</td><td>35점</td></tr>
+<tr><td>S2 스텝 위치 추종</td><td>진자는 똑바로, 목표 위치가 +0.5 m</td><td>35점</td></tr>
+<tr><td>S3 충격 외란 제거</td><td>t=2.0초에 +12 N 힘이 0.1초 동안 가해짐</td><td>30점</td></tr>
+</table>
+
+<h2>5. 시나리오 점수는 이렇게 계산됩니다</h2>
+<p>한 시나리오의 점수 = <strong>기본 40%</strong> + <strong>정착시간 점수 최대 40%</strong> + <strong>정상상태 오차 점수 최대 20%</strong>. 실패(전도·이탈·오류)하면 0점입니다.</p>
+<ul>
+<li><strong>정착시간 Ts</strong>: 진자 각도가 ±1° 이내이고 카트 위치 오차가 ±0.02 m 이내인 상태에 <em>마지막으로</em> 들어간 시각입니다. S3은 외란이 들어온 2.0초부터 잽니다. 8초 안에 들어가지 못하면 Ts = ∞입니다.</li>
+<li><strong>정상상태 오차</strong>(8초 끝 시점): 위치 오차 ≤ 0.02 m이고 시뮬레이션 중 최대 각도 ≤ 20°이면 20% 전부, 위치 오차 ≤ 0.05 m이면 10%, 위치 오차 ≤ 0.10 m이고 각도 오차 ≤ 2°이면 5%를 받습니다.</li>
+</ul>
+<p>정착시간(Ts)별 시나리오 점수 (정상상태 오차 20%를 모두 받은 경우):</p>
+{{SCORE_TABLE}}
+<div class="box">핵심: <strong>Ts를 3초 이내로 줄이고</strong>, 8초 끝에 위치 오차를 0.02 m 이내로 만들고, 최대 각도를 20° 이하로 유지하면 만점입니다. 오버슈트가 커서 각도가 20°를 넘으면 정상상태 오차 점수가 절반으로 줄 수 있습니다.</div>
+
+<h2>6. 총점, 학점, 판정</h2>
+<table>
+<tr><th>총점</th><th>95 이상</th><th>90</th><th>85</th><th>80</th><th>70</th><th>60</th><th>60 미만</th></tr>
+<tr><th>학점</th><td>A+</td><td>A0</td><td>B+</td><td>B0</td><td>C+</td><td>C0</td><td>F</td></tr>
+</table>
+<table>
+<tr><th>판정</th><th>조건</th></tr>
+<tr><td>PASS</td><td>80점 이상이고 아래 경고 조건이 없음</td></tr>
+<tr><td>WARN</td><td>70~80점 미만, 또는 70점 이상이지만 일부 시나리오가 실패하거나 기준(Ts ≤ 6.5초, 위치 오차 ≤ 0.03 m, 각도 오차 ≤ 1.5°)에 못 미침, 또는 각도 부호를 자동 보정해서 채점함</td></tr>
+<tr><td>FAIL</td><td>70점 미만, 또는 제어기가 NaN/Inf를 출력</td></tr>
+<tr><td>TIMEOUT</td><td>파일 하나를 제한시간(기본 30초) 안에 채점하지 못함 (보통 무한 루프나 매 스텝의 무거운 계산)</td></tr>
+<tr><td>ERROR</td><td>문법 오류, 로드 실패, 빈칸 템플릿, 실행 중 예외, 금지된 코드 사용</td></tr>
+</table>
+<div class="box warn"><strong>각도 부호</strong>: 진자 각도는 시계 방향이 +입니다. 부호를 반대로 설계한 제어기는 프로그램이 자동으로 뒤집어 채점해 주지만 <strong>WARN</strong>이 붙습니다. 처음부터 부호를 맞춰 설계하세요.</div>
+
+<h2>7. 이런 코드는 막힙니다 (ERROR)</h2>
+<p>채점 PC를 보호하려고 아래 코드는 실행하기 전에 막고 <code>보안 차단</code>으로 기록합니다.</p>
+<ul>
+<li>모듈: <code>subprocess</code>, <code>socket</code>, <code>urllib</code>, <code>http</code>, <code>shutil</code>, <code>ctypes</code>, <code>multiprocessing</code> 등 시스템·네트워크 관련</li>
+<li>함수: <code>eval</code>, <code>exec</code>, <code>compile</code>, <code>__import__</code>, <code>os.system</code>, <code>os.remove</code> 등</li>
+<li>파일 쓰기(<code>open(..., "w")</code> 등)</li>
+<li><code>input()</code>은 입력을 받을 수 없어 ERROR가 됩니다. <code>plt.show()</code>는 채점 중 창이 뜨지 않습니다.</li>
+</ul>
+<p>제어기에는 <code>numpy</code>만 있으면 충분합니다.</p>
+
+<h2>8. 점수를 잃는 흔한 이유</h2>
+<table>
+<tr><th>증상</th><th>점검할 것</th></tr>
+<tr><td>S3만 0점 (트랙 이탈)</td><td>외란 뒤 카트가 너무 멀리 밀려납니다. 위치·속도 게인을 키우거나 극점을 더 느리게 잡아 보세요. ±20 N 포화도 생각하세요.</td></tr>
+<tr><td>모든 시나리오에서 금방 쓰러짐</td><td>각도 부호, 게인 부호, 단위(도 대신 rad)를 확인하세요.</td></tr>
+<tr><td>Ts가 길어 점수가 낮음</td><td>희망 극점이 너무 느립니다. 너무 빠르게 잡으면 힘이 ±20 N에 포화되니 균형을 맞추세요.</td></tr>
+<tr><td>TIMEOUT</td><td>게인 계산(극점 배치, 리카티)은 <code>__init__</code>에서 한 번만 하고, <code>compute_control</code>에서는 곱셈·덧셈만 하세요.</td></tr>
+<tr><td>ERROR</td><td>빈칸 입력 여부, 행렬 크기(A는 4×4, B는 4×1), 오타, 금지 코드 사용 여부를 확인하세요.</td></tr>
+</table>
+
+<h2>9. 제출 전 점검표</h2>
+<ul>
+<li>□ 파일 3개 모두 <code>TODO</code> 빈칸을 직접 유도한 값으로 채웠다</li>
+<li>□ 내 파일의 <code>STUDENT_ID</code>, <code>STUDENT_NAME</code>, <code>PLANT_TOKEN</code>을 바꾸지 않았다</li>
+<li>□ 설계에 위 "내 물리 파라미터"를 썼다 (다른 사람의 값이나 교재 예제 값이 아님)</li>
+<li>□ 파일 이름이 <code>{{SID}}_{{SNAME}}_유형.py</code> 형식이다</li>
+<li>□ 금지된 모듈·함수를 쓰지 않았다</li>
+<li>□ 교수자가 채점 프로그램을 배포했다면 직접 돌려 보고 PASS인지 확인했다 (<code>python folder_batch_simulator.py --folder 내폴더</code>)</li>
+</ul>
+<p class="small">이 가이드는 템플릿 생성기가 {{SID}} {{SNAME}} 학번·성명으로 만든 것입니다.</p>
+</body>
+</html>

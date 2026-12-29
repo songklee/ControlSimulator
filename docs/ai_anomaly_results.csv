@@ -1,0 +1,7 @@
+﻿filename,status,total_score,anomaly_type,anomaly_label,risk_score,chattering_index,saturation_ratio,max_overshoot_theta
+20261001_김상태_state_space.py,PASS,100.0,NORMAL,정상 안정 동작,5.9,0.0012,0.0,15.0
+20261002_이근궤_root_locus.py,PASS,100.0,NORMAL,정상 안정 동작,10.4,0.0037,0.0046,15.0
+20261003_박주파_freq_domain.py,PASS,100.0,NORMAL,정상 안정 동작,12.8,0.0037,0.005,15.67
+20261004_최지연_root_locus.py,FAIL,58.5,NORMAL,정상 안정 동작,25.5,0.0031,0.0021,15.0
+20261005_정부호_state_space.py,WARN,100.0,NORMAL,정상 안정 동작,6.3,0.0011,0.0,15.0
+20261006_강백지_freq_domain.py,ERROR,0.0,EARLY_INSTABILITY,조기 불안정/발산,100.0,0.0,0.0,99.0

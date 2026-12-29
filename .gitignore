@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# 실행 산출물 (채점 결과·로그·그래프)
+logs/
+*.log
+
+# 실제 수업 자료는 올리지 않습니다 (제출물 zip, 성적 CSV, 실명 명단)
+*.zip
+성적*.csv
